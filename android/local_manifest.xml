@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="gh" fetch="https://github.com/" />
+  <project remote="gh" name="romiyusnandar/android_device_xiaomi_alioth_mainline" path="device/xiaomi/alioth_mainline" revision="a481b9c4d1a43aa5114efff8a7d7cef8f4e7f1f0" clone-depth="1" />
+  <project remote="gh" name="romiyusnandar/android_device_mainline_qcom-common" path="device/mainline/qcom-common" revision="66a04b5fe1f22116afeefcf6e13566fa53b678b5" clone-depth="1" />
+  <project remote="gh" name="romiyusnandar/android_kernel_mainline_sm8250-mainline" path="kernel/mainline/sm8250-mainline" revision="81605d70b436d9b5a52fd62fc9f6982608ae9ea8" clone-depth="1" />
+  <project remote="gh" name="LineageOS/android_external_tinyhal" path="external/tinyhal" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_device_mainline_common" path="device/mainline/common" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_kernel_mainline_configs" path="kernel/mainline/configs" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_hardware_sony_timekeep" path="hardware/sony/timekeep" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_hardware_mainline_qcom" path="hardware/mainline/qcom" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_hardware_mainline_common" path="hardware/mainline/common" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_vendor_mainline" path="vendor/mainline" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_external_drm_hwcomposer-upstream" path="external/drm_hwcomposer-upstream" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_external_minigbm-upstream" path="external/minigbm-upstream" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_external_linux-firmware-mainline" path="external/linux-firmware-mainline" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_external_mesa" path="external/mesa" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_external_libdisplay-info-upstream" path="external/libdisplay-info-upstream" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_external_alsa-lib" path="external/mainline-hw-deps/alsa-lib" revision="refs/heads/lineage-24.0" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_external_alsa-ucm-conf" path="external/mainline-hw-deps/alsa-ucm-conf" revision="refs/heads/lineage-24.0" clone-depth="1" />
+</manifest>
