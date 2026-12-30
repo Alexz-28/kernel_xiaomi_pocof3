@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Sync in chunks and delete git objects after each one, to fit on a small runner.
 set -euo pipefail
+prune="$(cd "$(dirname "$0")" && pwd)/prune.sh"
 cd "$1"
 repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --depth=1 --git-lfs
 mkdir -p .repo/local_manifests
@@ -16,16 +17,40 @@ for p in ET.parse('/tmp/manifest.xml').getroot().findall('project'):
     paths.add(p.get('path', p.get('name')))
 open('/tmp/projects', 'w').write('\n'.join(sorted(paths)) + '\n')
 PY
-split -l 100 /tmp/projects /tmp/chunk_
-for c in /tmp/chunk_*; do
-  mapfile -t projs < "$c"
-  ok=
-  for attempt in 1 2 3; do
-    if repo sync -c -j4 --force-sync --no-clone-bundle --no-tags --optimized-fetch "${projs[@]}"; then ok=1; break; fi
-    sleep 30
+sync_list() {
+  local d c p attempt ok
+  d=$(mktemp -d)
+  split -l "$2" "$1" "$d/c_"
+  for c in "$d"/c_*; do
+    mapfile -t p < "$c"
+    ok=
+    for attempt in 1 2 3; do
+      if repo sync -c -j4 --force-sync --no-clone-bundle --no-tags --optimized-fetch "${p[@]}"; then ok=1; break; fi
+      sleep 30
+    done
+    [ -n "$ok" ] || { echo "::error::sync failed"; exit 1; }
+    find .repo/projects .repo/project-objects \( -path '*/objects/pack/*' -o -path '*/lfs/objects/*' \) -type f -delete
+    free_gb=$(df --output=avail -BG . | tail -1 | tr -dc 0-9)
+    echo "free: ${free_gb}G"
+    if [ "$free_gb" -lt 12 ]; then
+      du -h --max-depth=3 . 2>/dev/null | sort -hr | head -30
+      echo "::error::disk nearly full during sync (${free_gb}G left)"
+      exit 1
+    fi
   done
-  [ -n "$ok" ] || { echo "::error::sync failed"; exit 1; }
-  find .repo/projects .repo/project-objects \( -path '*/objects/pack/*' -o -path '*/lfs/objects/*' \) -type f -delete
-  df -h . | tail -1
-done
-rm -rf prebuilts/clang/host/darwin-x86 prebuilts/rust/darwin-x86 prebuilts/gcc/darwin-x86
+}
+
+# Toolchains first, then prune them before the rest arrives.
+grep -E '^(prebuilts/|vendor/lineage$|build/soong$)' /tmp/projects > /tmp/first
+grep -vxF -f /tmp/first /tmp/projects > /tmp/rest
+sync_list /tmp/first 10
+bash "$prune" .
+sync_list /tmp/rest 60
+
+# The download cache is not needed to build; keep a manifest copy for tools that ask for one.
+repo manifest -o .build-manifest.xml
+rm -rf .repo
+mkdir -p .repo/repo
+printf '#!/bin/sh\ncat "%s/.build-manifest.xml"\n' "$PWD" > .repo/repo/repo
+chmod +x .repo/repo/repo
+bash "$prune" .
