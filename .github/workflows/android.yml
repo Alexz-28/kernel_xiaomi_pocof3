@@ -34,7 +34,7 @@ jobs:
           sudo docker system prune -af >/dev/null || true
           sudo apt-get clean
           sudo mkdir -p /mnt/rom /mnt/ccache && sudo chown "$USER" /mnt/rom /mnt/ccache
-          sudo modprobe zram && echo zstd | sudo tee /sys/block/zram0/comp_algorithm >/dev/null && echo 12G | sudo tee /sys/block/zram0/disksize >/dev/null && sudo mkswap /dev/zram0 && sudo swapon -p 100 /dev/zram0
+          sudo modprobe zram && echo zstd | sudo tee /sys/block/zram0/comp_algorithm >/dev/null && echo 4G | sudo tee /sys/block/zram0/disksize >/dev/null && sudo mkswap /dev/zram0 && sudo swapon -p 100 /dev/zram0
           df -h / /mnt; free -h
 
       - name: Install build dependencies
@@ -63,7 +63,7 @@ jobs:
       - name: Add swap for Soong
         run: |
           free_gb=$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)
-          size=$(( free_gb - 30 )); [ "$size" -gt 28 ] && size=28
+          size=$(( free_gb - 22 )); [ "$size" -gt 34 ] && size=34
           if [ "$size" -ge 4 ]; then
             sudo fallocate -l "${size}G" /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile && sudo swapon -p 10 /mnt/swapfile
           fi
@@ -80,9 +80,10 @@ jobs:
           echo 1000 > /proc/$$/oom_score_adj   # if memory runs out, kill the build and not the runner
           source build/envsetup.sh
           breakfast alioth_mainline userdebug || exit 1
-          m $TARGETS 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          m -j4 $TARGETS 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
           SH
-          setsid bash /tmp/build.sh &
+          # Cap the build so the runner agent always has memory and CPU left.
+          sudo -E systemd-run --scope --quiet --uid="$(id -u)" --gid="$(id -g)" -p MemoryMax=13G -p CPUQuota=370% -p CPUWeight=30 -p IOWeight=30 -- env PATH="$PATH" HOME="$HOME" setsid -w bash /tmp/build.sh &
           pid=$!
           while kill -0 "$pid" 2>/dev/null; do
             sleep 30
@@ -91,7 +92,7 @@ jobs:
             echo "monitor: mem+swap free ${mem}G, disk free ${disk}G"
             if [ "$mem" -lt 2 ] || [ "$disk" -lt 3 ]; then
               echo "::error::stopping the build: mem+swap ${mem}G, disk ${disk}G left"
-              kill -TERM -- "-$pid"; sleep 20; kill -KILL -- "-$pid" 2>/dev/null
+              pkill -TERM -f /tmp/build.sh; pkill -TERM -x "soong_build|ninja|siso"; sleep 20; pkill -KILL -x "soong_build|ninja|siso"
               break
             fi
           done
