@@ -1,0 +1,16 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# DMA heap
+/dev/dma_heap/qseecom	0444	system	system
+
+# FastRPC
+/dev/fastrpc-*	0600	system	system
+
+# ION
+/dev/ion	0664	system	system
+
+# QSEECOM
+/dev/qseecom	0660	system	drmrpc

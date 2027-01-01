@@ -1,0 +1,2 @@
+# SoC info
+genfscon sysfs /devices/soc0	u:object_r:vendor_sysfs_soc_info:s0

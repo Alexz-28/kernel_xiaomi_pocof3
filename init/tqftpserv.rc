@@ -1,0 +1,6 @@
+service vendor.tqftpserv /vendor/bin/tqftpserv -i 3
+    class core
+    user root
+    group system
+    stdio_to_kmsg
+    disabled

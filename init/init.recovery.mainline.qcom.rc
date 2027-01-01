@@ -1,0 +1,13 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Block device symlinks
+on init
+    mkdir /dev/block/bootdevice
+    symlink /dev/block/by-name /dev/block/bootdevice/by-name
+
+    mkdir /dev/bsg 0755 root root
+    symlink /dev/ufs-bsg0 /dev/bsg/ufs-bsg0
+    symlink /dev/ufs-bsg0 /dev/ufs-bsg

@@ -1,0 +1,91 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+import /vendor/etc/init/hw/init.mainline.rc
+import /vendor/etc/init/hw/init.mainline.qcom.${ro.vendor.qcom.soc.family}.rc
+import /vendor/etc/init/hw/init.qcom.usb.rc
+
+# Block device symlinks
+on init
+    mkdir /dev/block/bootdevice
+    symlink /dev/block/by-name /dev/block/bootdevice/by-name
+    symlink /dev/mmcblk0rpmb /dev/block/mmcblk0rpmb
+
+    mkdir /dev/bsg 0755 root root
+    symlink /dev/ufs-bsg0 /dev/bsg/ufs-bsg0
+    symlink /dev/ufs-bsg0 /dev/ufs-bsg
+
+# Graphics (Mesa)
+on property:ro.hardware.egl=mesa && property:vendor.qcom.soc.msm_drm.gles_version=*
+    setprop ro.opengles.version ${vendor.qcom.soc.msm_drm.gles_version}
+
+# Modem
+on early-init
+    stop vendor.modemmanager
+
+on post-fs-data
+    mkdir /data/vendor/tmp
+    mkdir /data/vendor/tmp/tqftpserv
+    mkdir /data/vendor/readonly
+    mkdir /data/vendor/readonly/firmware
+    mkdir /data/vendor/readonly/firmware/image
+    mkdir /data/vendor/readwrite
+
+on start_modem_services && property:vendor.qcom.soc.enable_modem_services=1
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules rmnet.ko
+
+    exec - root -- /vendor/bin/qrtr-cfg 1
+
+    start vendor.pd-mapper
+
+    start vendor.tqftpserv
+    start vendor.rmtfs
+
+    start vendor.modemmanager
+
+on shutdown
+    stop vendor.rmtfs
+
+# Persist
+on post-fs
+    mkdir /mnt/vendor/persist-overlayfs-upperdir
+    mkdir /mnt/vendor/persist-overlayfs-workdir
+    mount overlay overlay /mnt/vendor/persist rw lowerdir=/mnt/vendor/persist,upperdir=/mnt/vendor/persist-overlayfs-upperdir,workdir=/mnt/vendor/persist-overlayfs-workdir
+
+# QSEECOM
+service vendor.qseecomd /vendor/bin/qseecomd
+    class core
+    user root
+    group root
+
+on post-fs
+    start vendor.qseecomd
+
+# Qualcomm mainline init script
+service vendor.init-mainline-qcom-sh /vendor/bin/init.mainline.qcom.sh
+    user root
+    group root
+    oneshot
+    disabled
+
+on init
+    start vendor.init-mainline-qcom-sh
+
+# Remoteproc
+on property:vendor.remoteproc.trigger_start=*
+    exec u:r:vendor_start_remoteproc:s0 -- /vendor/bin/sh /vendor/bin/init.mainline.qcom.start_remoteproc.sh ${vendor.remoteproc.trigger_start}
+
+on start_all_remoteproc
+    trigger firmware_mounts_complete
+    exec u:r:vendor_start_remoteproc:s0 -- /vendor/bin/sh /vendor/bin/init.mainline.qcom.start_remoteproc.sh
+    trigger start_modem_services
+
+# SoC properties
+on property:vendor.qcom.soc.machine=*
+    setprop ro.soc.model ${vendor.qcom.soc.machine}
+
+# USB
+on early-init && property:sys.usb.controller=*
+    setprop vendor.usb.controller ${sys.usb.controller}
