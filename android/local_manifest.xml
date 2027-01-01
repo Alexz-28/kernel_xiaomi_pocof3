@@ -5,7 +5,7 @@
   <project remote="gh" name="me-cafebabe-aosp-mainline/android_device_mainline_common" path="device/mainline/common" revision="81158d63ca65972ab21f531a5bc8a3db79801748" clone-depth="1" />
   <project remote="gh" name="me-cafebabe-aosp-mainline/android_kernel_mainline_configs" path="kernel/mainline/configs" revision="a40e3dd306ce62db794caaff5989f52c231e589f" clone-depth="1" />
   <project remote="gh" name="me-cafebabe-aosp-mainline/android_hardware_sony_timekeep" path="hardware/sony/timekeep" revision="e35ba1a1a9446f3792bf3121af7cd78b92db7e1c" clone-depth="1" />
-  <project remote="gh" name="me-cafebabe-aosp-mainline/android_hardware_mainline_qcom" path="hardware/mainline/qcom" revision="d46637eb3394177eba8b511353d61a74ba382016" clone-depth="1" />
+  <project remote="gh" name="me-cafebabe-aosp-mainline/android_hardware_mainline_qcom" path="hardware/mainline/qcom" revision="fe93329efffad86555f85770bfd3791ce4d494e5" clone-depth="1" />
   <project remote="gh" name="me-cafebabe-aosp-mainline/android_hardware_mainline_common" path="hardware/mainline/common" revision="607a9ca0b43dcb151d1cdbd92610516a41fad663" clone-depth="1" />
   <project remote="gh" name="me-cafebabe-aosp-mainline/android_vendor_mainline" path="vendor/mainline" revision="a2bb7ae7afe5bdecd8df90af08c51fd1899d39bc" clone-depth="1" />
   <project remote="gh" name="me-cafebabe-aosp-mainline/android_external_drm_hwcomposer-upstream" path="external/drm_hwcomposer-upstream" revision="db511c08b84dad9552808a112d455840027fc8e3" clone-depth="1" />
