@@ -63,7 +63,7 @@ jobs:
       - name: Add swap for Soong
         run: |
           free_gb=$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)
-          size=$(( free_gb - 45 )); [ "$size" -gt 24 ] && size=24
+          size=$(( free_gb - 30 )); [ "$size" -gt 28 ] && size=28
           if [ "$size" -ge 4 ]; then
             sudo fallocate -l "${size}G" /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile && sudo swapon -p 10 /mnt/swapfile
           fi
@@ -75,11 +75,27 @@ jobs:
           cd "$ROM"
           export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache
           ccache -M 5G
-          set +eu
+          cat > /tmp/build.sh <<'SH'
+          set -o pipefail
+          echo 1000 > /proc/$$/oom_score_adj   # if memory runs out, kill the build and not the runner
           source build/envsetup.sh
           breakfast alioth_mainline userdebug || exit 1
           m $TARGETS 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
-          exit ${PIPESTATUS[0]}
+          SH
+          setsid bash /tmp/build.sh &
+          pid=$!
+          while kill -0 "$pid" 2>/dev/null; do
+            sleep 30
+            mem=$(awk '/MemAvailable|SwapFree/ {s+=$2} END {print int(s/1048576)}' /proc/meminfo)
+            disk=$(df --output=avail -BG . | tail -1 | tr -dc 0-9)
+            echo "monitor: mem+swap free ${mem}G, disk free ${disk}G"
+            if [ "$mem" -lt 2 ] || [ "$disk" -lt 3 ]; then
+              echo "::error::stopping the build: mem+swap ${mem}G, disk ${disk}G left"
+              kill -TERM -- "-$pid"; sleep 20; kill -KILL -- "-$pid" 2>/dev/null
+              break
+            fi
+          done
+          wait "$pid"
 
       - uses: actions/cache/save@v4
         if: always()
