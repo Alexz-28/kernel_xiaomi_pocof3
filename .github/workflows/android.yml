@@ -68,7 +68,7 @@ jobs:
             sudo fallocate -l "${size}G" /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile && sudo swapon -p 10 /mnt/swapfile
           fi
           # Extra swap only for Soong analysis; removed before compiling to give the disk back.
-          extra=$(( $(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9) - 5 ))
+          extra=$(( $(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9) - 12 ))
           if [ "$extra" -ge 4 ]; then
             sudo fallocate -l "${extra}G" /mnt/swapfile2 && sudo chmod 600 /mnt/swapfile2 && sudo mkswap /mnt/swapfile2 && sudo swapon -p 5 /mnt/swapfile2
           fi
