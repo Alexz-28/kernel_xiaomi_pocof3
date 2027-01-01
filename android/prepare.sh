@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$1"
+
+# Copies of romiyusnandar's trees (the originals are no longer public), pinned by commit.
+fetch() { # path commit
+  git init -q "$1"
+  git -C "$1" fetch -q --depth 1 https://github.com/Alexz-28/kernel_xiaomi_pocof3 "$2"
+  git -C "$1" checkout -q FETCH_HEAD
+}
+fetch device/xiaomi/alioth_mainline 47042d7f4633e9f96b6b5e51e95b4aa5d43483cf
+fetch device/mainline/qcom-common 1f75e6a0a576388bb95552a5c56385d3b8f3e269
+fetch kernel/mainline/sm8250-mainline 973ada42a6afc7bb4f9fd0edac50fc8977e39304
 dt=device/xiaomi/alioth_mainline
 
 # Dolby has no public source in the tree's dependency list, and audio is not a goal.
